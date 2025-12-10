@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tour des capitales européennes — A350 (Dashboard)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard de suivi de progression pour un tour des capitales européennes en A350 dans Microsoft Flight Simulator 2024." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-alt: #020617;
+      --card: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56,189,248,0.18);
+      --accent-strong: #0ea5e9;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-root {
+      width: 100%;
+      max-width: 1200px;
+      padding: 24px 16px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .title-block h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+      letter-spacing: 0.03em;
+    }
+    .title-block p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+    }
+    .pill span.icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid var(--accent-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: var(--accent-strong);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .card {
+      background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(2,6,23,0.98));
+      border-radius: 16px;
+      padding: 14px 14px 14px;
+      border: 1px solid rgba(148,163,184,0.18);
+      box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+      backdrop-filter: blur(16px);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .stat {
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.25), rgba(15,23,42,0.95));
+      border: 1px solid rgba(148,163,184,0.35);
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-main {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .stat-foot {
+      margin-top: 2px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .stat-main span.small {
+      font-size: 0.75rem;
+      margin-left: 3px;
+      color: var(--muted);
+    }
+    .progress-wrap {
+      margin-top: 6px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.95), rgba(15,23,42,1));
+      border: 1px solid rgba(30,64,175,0.9);
+      padding: 1px;
+    }
+    .progress-inner {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #0ea5e9);
+      width: 0%;
+      transition: width 220ms ease-out;
+    }
+    .progress-caption {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      align-items: center;
+    }
+    .legend span.bullet {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-right: 4px;
+    }
+    .bullet-done { background: #22c55e; }
+    .bullet-pending { background: #4b5563; }
+    .flight-plan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .flight-plan-header h2 {
+      margin-bottom: 0;
+    }
+    .tagline {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(15,23,42,1));
+      color: var(--text);
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn span.icon {
+      font-size: 0.9rem;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+    }
+    .table-wrap {
+      border-radius: 16px;
+      border: 1px solid rgba(148,163,184,0.3);
+      overflow: hidden;
+      background: radial-gradient(circle at top left, rgba(15,23,42,0.97), rgba(15,23,42,1));
+      max-height: 540px;
+      display: flex;
+      flex-direction: column;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.8rem;
+    }
+    thead {
+      background: radial-gradient(circle at top, #0f172a, #020617);
+    }
+    th, td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31,41,55,0.95);
+      white-space: nowrap;
+    }
+    th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      background: radial-gradient(circle at top, #020617, #020617);
+      z-index: 2;
+    }
+    tbody {
+      display: block;
+      overflow-y: auto;
+      max-height: 480px;
+    }
+    thead, tbody tr {
+      display: table;
+      table-layout: fixed;
+      width: 100%;
+    }
+    tbody tr:nth-child(even) {
+      background: rgba(15,23,42,0.7);
+    }
+    tbody tr:nth-child(odd) {
+      background: rgba(15,23,42,0.3);
+    }
+    tbody tr.done {
+      background: linear-gradient(90deg, rgba(22,163,74,0.1), rgba(15,23,42,0.7));
+    }
+    td.city {
+      font-weight: 500;
+    }
+    td.code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    td.center {
+      text-align: center;
+    }
+    td input[type="checkbox"] {
+      cursor: pointer;
+    }
+    .flex {
+      display: flex;
+      gap: 4px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .small-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .small-value {
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-root">
+    <header>
+      <div class="title-block">
+        <h1>Tour des capitales européennes — A350</h1>
+        <p>Suivi de progression pour ta tournée des capitales dans MSFS 2024 (étapes ~1–2h).</p>
+      </div>
+      <div class="pill">
+        <span class="icon">✈</span>
+        <span>A350 &bull; MSFS 2024 &bull; LocalStorage uniquement</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Progression</h2>
+        <div class="card-sub">Les étapes cochées sont sauvegardées dans ce navigateur (LocalStorage).</div>
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-label">Étapes complétées</div>
+            <div class="stat-main"><span id="stat-legs-done">0</span><span class="small"> / <span id="stat-legs-total">0</span></span></div>
+            <div class="stat-foot" id="stat-legs-percent">0 % du tour</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Temps de vol total</div>
+            <div class="stat-main"><span id="stat-time-total">0h00</span></div>
+            <div class="stat-foot">A350, bloc estimé</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Distance parcourue</div>
+            <div class="stat-main"><span id="stat-distance-total">0</span><span class="small"> NM</span></div>
+            <div class="stat-foot">Basé sur les étapes cochées</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div class="progress-inner" id="progress-inner"></div>
+          </div>
+          <div class="progress-caption">
+            <span id="progress-caption-left">0 % complété</span>
+            <span id="progress-caption-right">Tour complet = retour à Paris LFPG</span>
+          </div>
+        </div>
+        <div class="legend">
+          <span><span class="bullet bullet-done"></span>Étape terminée</span>
+          <span><span class="bullet bullet-pending"></span>Restant</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="flight-plan-header">
+          <div>
+            <h2>Plan de vol global</h2>
+            <div class="tagline">Boucle : Paris → … → Paris &nbsp;|&nbsp; Utilise les codes ICAO pour ton MCDU.</div>
+          </div>
+          <button class="btn" id="reset-btn" type="button">
+            <span class="icon">🧹</span>
+            <span>Réinitialiser le tour</span>
+          </button>
+        </div>
+        <div class="flex">
+          <div class="small-label">Conseil</div>
+        </div>
+        <div class="small-value">
+          Tu peux enchaîner 1 à 3 étapes par session (≈ 2–4h) et utiliser ce dashboard comme carnet de route virtuel.
+        </div>
+      </section>
+    </div>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Départ</th>
+            <th>Arrivée</th>
+            <th>Distance (NM)</th>
+            <th>Temps estimé</th>
+            <th>Fait</th>
+          </tr>
+        </thead>
+        <tbody id="legs-tbody">
+          <!-- Lignes insérées en JS -->
+        </tbody>
+      </table>
+    </section>
+
+    <div class="footer-note">
+      Les données sont stockées uniquement dans le LocalStorage de ton navigateur. Pour repartir de zéro, clique sur “Réinitialiser le tour”.
+    </div>
+  </div>
+
+  <script>
+    const LEGS = [{"id": 1, "fromIcao": "LFPG", "fromCity": "Paris", "toIcao": "LEMD", "toCity": "Madrid", "distance": 572, "time": "01:20"}, {"id": 2, "fromIcao": "LEMD", "fromCity": "Madrid", "toIcao": "LPPT", "toCity": "Lisbonne", "distance": 274, "time": "00:45"}, {"id": 3, "fromIcao": "LPPT", "fromCity": "Lisbonne", "toIcao": "EIDW", "toCity": "Dublin", "distance": 884, "time": "02:00"}, {"id": 4, "fromIcao": "EIDW", "fromCity": "Dublin", "toIcao": "EGLL", "toCity": "Londres", "distance": 242, "time": "00:40"}, {"id": 5, "fromIcao": "EGLL", "fromCity": "Londres", "toIcao": "EDDB", "toCity": "Berlin", "distance": 518, "time": "01:15"}, {"id": 6, "fromIcao": "EDDB", "fromCity": "Berlin", "toIcao": "EPWA", "toCity": "Varsovie", "distance": 276, "time": "00:45"}, {"id": 7, "fromIcao": "EPWA", "fromCity": "Varsovie", "toIcao": "LOWW", "toCity": "Vienne", "distance": 299, "time": "00:45"}, {"id": 8, "fromIcao": "LOWW", "fromCity": "Vienne", "toIcao": "LHBP", "toCity": "Budapest", "distance": 117, "time": "00:25"}, {"id": 9, "fromIcao": "LHBP", "fromCity": "Budapest", "toIcao": "LROP", "toCity": "Bucarest", "distance": 331, "time": "00:50"}, {"id": 10, "fromIcao": "LROP", "fromCity": "Bucarest", "toIcao": "LBSF", "toCity": "Sofia", "distance": 162, "time": "00:30"}, {"id": 11, "fromIcao": "LBSF", "fromCity": "Sofia", "toIcao": "LGAV", "toCity": "Athènes", "distance": 297, "time": "00:45"}, {"id": 12, "fromIcao": "LGAV", "fromCity": "Athènes", "toIcao": "LIRF", "toCity": "Rome", "distance": 629, "time": "01:30"}, {"id": 13, "fromIcao": "LIRF", "fromCity": "Rome", "toIcao": "LSZB", "toCity": "Berne", "distance": 369, "time": "00:55"}, {"id": 14, "fromIcao": "LSZB", "fromCity": "Berne", "toIcao": "LKPR", "toCity": "Prague", "distance": 331, "time": "00:50"}, {"id": 15, "fromIcao": "LKPR", "fromCity": "Prague", "toIcao": "EKCH", "toCity": "Copenhague", "distance": 336, "time": "00:50"}, {"id": 16, "fromIcao": "EKCH", "fromCity": "Copenhague", "toIcao": "ESSA", "toCity": "Stockholm", "distance": 301, "time": "00:45"}, {"id": 17, "fromIcao": "ESSA", "fromCity": "Stockholm", "toIcao": "ENGM", "toCity": "Oslo", "distance": 210, "time": "00:35"}, {"id": 18, "fromIcao": "ENGM", "fromCity": "Oslo", "toIcao": "EFHK", "toCity": "Helsinki", "distance": 413, "time": "01:00"}, {"id": 19, "fromIcao": "EFHK", "fromCity": "Helsinki", "toIcao": "EHAM", "toCity": "Amsterdam", "distance": 821, "time": "01:55"}, {"id": 20, "fromIcao": "EHAM", "fromCity": "Amsterdam", "toIcao": "EBBR", "toCity": "Bruxelles", "distance": 85, "time": "00:20"}, {"id": 21, "fromIcao": "EBBR", "fromCity": "Bruxelles", "toIcao": "LFPG", "toCity": "Paris", "distance": 138, "time": "00:25"}];
+    const STORAGE_KEY = "a350_europe_tour_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        return JSON.parse(raw) || {};
+      } catch (e) {
+        console.error("Erreur de lecture LocalStorage", e);
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Erreur d'écriture LocalStorage", e);
+      }
+    }
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function minutesToHM(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h.toString() + "h" + (m < 10 ? "0" + m : m);
+    }
+
+    function renderTable() {
+      const state = loadState();
+      const tbody = document.getElementById("legs-tbody");
+      tbody.innerHTML = "";
+      LEGS.forEach(leg => {
+        const tr = document.createElement("tr");
+        const done = !!state[leg.id];
+
+        if (done) tr.classList.add("done");
+
+        tr.innerHTML = `
+          <td class="center">${leg.id}</td>
+          <td>
+            <div class="city">${leg.fromCity}</div>
+            <div class="code">${leg.fromIcao}</div>
+          </td>
+          <td>
+            <div class="city">${leg.toCity}</div>
+            <div class="code">${leg.toIcao}</div>
+          </td>
+          <td class="center">${leg.distance}</td>
+          <td class="center">${leg.time}</td>
+          <td class="center">
+            <input type="checkbox" data-leg-id="${leg.id}" ${done ? "checked" : ""} />
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const id = parseInt(e.target.getAttribute("data-leg-id"), 10);
+          const current = loadState();
+          if (e.target.checked) {
+            current[id] = true;
+          } else {
+            delete current[id];
+          }
+          saveState(current);
+          updateStats();
+          const row = e.target.closest("tr");
+          if (e.target.checked) row.classList.add("done");
+          else row.classList.remove("done");
+        });
+      });
+    }
+
+    function updateStats() {
+      const state = loadState();
+      const totalLegs = LEGS.length;
+      let doneCount = 0;
+      let totalMinutes = 0;
+      let totalDistance = 0;
+
+      LEGS.forEach(leg => {
+        if (state[leg.id]) {
+          doneCount += 1;
+          totalMinutes += timeToMinutes(leg.time);
+          totalDistance += leg.distance;
+        }
+      });
+
+      const percent = totalLegs === 0 ? 0 : Math.round((doneCount / totalLegs) * 100);
+
+      document.getElementById("stat-legs-total").textContent = totalLegs.toString();
+      document.getElementById("stat-legs-done").textContent = doneCount.toString();
+      document.getElementById("stat-legs-percent").textContent = percent + " % du tour";
+      document.getElementById("stat-time-total").textContent = minutesToHM(totalMinutes);
+      document.getElementById("stat-distance-total").textContent = totalDistance.toString();
+
+      const inner = document.getElementById("progress-inner");
+      inner.style.width = percent + "%";
+
+      document.getElementById("progress-caption-left").textContent = percent + " % complété";
+    }
+
+    function resetTour() {
+      if (!confirm("Réinitialiser toutes les étapes ?")) return;
+      saveState({});
+      renderTable();
+      updateStats();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderTable();
+      updateStats();
+      const btn = document.getElementById("reset-btn");
+      btn.addEventListener("click", resetTour);
+    });
+  </script>
+</body>
+</html>
